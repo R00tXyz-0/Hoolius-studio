@@ -27,6 +27,13 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    // Hoolius help :
+    if (strcmp(argv[1], "help") == 0)
+    {
+        help_show();
+        return 0;
+    }
+
 
 
 
