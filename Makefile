@@ -1,7 +1,7 @@
 CC      = gcc
 CFLAGS  = -Wall -Wextra -std=c99 -Iinclude
 LDFLAGS =
-OBJS    = main.o src/commands/version.o
+OBJS    = main.o src/commands/version.o src/commands/init.o
 TARGET  = hoolius
 
 .PHONY: all clean
@@ -17,5 +17,11 @@ main.o: main.c
 src/commands/version.o: src/commands/version.c
 	$(CC) $(CFLAGS) -c -o $@ $<
 
+src/commands/init.o: src/commands/init.c
+	$(CC) $(CFLAGS) -c -o $@ $<
+
 clean:
 	rm -f *.o src/commands/*.o $(TARGET)
+
+hoolius:
+	.\main
