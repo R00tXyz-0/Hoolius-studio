@@ -37,7 +37,7 @@ void init_project(void)
 {
     if (dir_exists(HOOLIUS_DIR))
     {
-        printf("✓ Hoolius is already initialized.\n");
+        printf("Hoolius is already initialized.\n");
         return;
     }
 
@@ -46,14 +46,14 @@ void init_project(void)
         fprintf(stderr, "Error: Could not create .hoolius directory.\n");
         return;
     }
-    printf("✓ Created .hoolius directory\n");
+    printf("Created .hoolius directory\n");
 
     if (create_config() != 0)
     {
         fprintf(stderr, "Error: Could not create config.json.\n");
         return;
     }
-    printf("✓ Created config.json\n");
+    printf("Created config.json\n");
 
-    printf("✓ Hoolius initialized successfully.\n");
+    printf("Hoolius initialized successfully.\n");
 }
