@@ -212,9 +212,9 @@ static void print_project_detection(ProjectType project)
     printf("Project Detection\n");
     printf("--------------------------\n");
     if (project != PROJECT_NONE)
-        printf("✓ Project detected: %s\n\n", project_label(project));
+        printf("[OK] Project detected: %s\n\n", project_label(project));
     else
-        printf("✗ No project detected\n\n");
+        printf("[X] No project detected\n\n");
 }
 
 // =============================================================================
@@ -256,13 +256,13 @@ static void print_tool(const char *name, int found, const char *ver, int optiona
 {
     if (found) {
         if (ver[0])
-            printf("  ✓ %-8s%s\n", name, ver);
+            printf("  [OK] %-8s%s\n", name, ver);
         else
-            printf("  ✓ %s\n", name);
+            printf("  [OK] %s\n", name);
     } else if (optional) {
-        printf("  ⚠ %-8sNot Found (Optional)\n", name);
+        printf("  [X] %-8sNot Found (Optional)\n", name);
     } else {
-        printf("  ⚠ %-8sNot Found\n", name);
+        printf("  [X] %-8sNot Found\n", name);
     }
 }
 
@@ -298,15 +298,15 @@ static void run_generic_environment_checks(void)
     
 
     if (get_tool_ver("git --version 2>NUL", ver, sizeof(ver)))
-        printf("  ✓ Git\n");
+        printf("  [OK] Git\n");
     if (get_tool_ver("gcc --version 2>NUL", ver, sizeof(ver)))
-        printf("  ✓ GCC\n");
+        printf("  [OK] GCC\n");
     if (get_tool_ver("node --version 2>NUL", ver, sizeof(ver)))
-        printf("  ✓ Node.js\n");
+        printf("  [OK] Node.js\n");
     if (get_tool_ver("npm --version 2>NUL", ver, sizeof(ver)))
-        printf("  ✓ npm\n");
+        printf("  [OK] npm\n");
     if (get_tool_ver("python --version 2>NUL", ver, sizeof(ver)))
-        printf("  ✓ Python\n");
+        printf("  [OK] Python\n");
 
     printf("\n");
 }
