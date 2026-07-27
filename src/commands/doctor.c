@@ -83,38 +83,119 @@ static int has_c_source(void)
 }
 
 // =============================================================================
+// Python source detection (recursive directory scan)
+// =============================================================================
+
+static int has_pyproject_toml(void)
+{
+    return file_exists("pyproject.toml");
+}
+
+static int has_requirements_txt(void)
+{
+    return file_exists("requirements.txt");
+}
+
+static int has_setup_py(void)
+{
+    return file_exists("setup.py");
+}
+
+static int has_py_source_in_dir(const char *dir)
+{
+    char pattern[1024];
+    struct _finddata_t fd;
+    long handle;
+
+    snprintf(pattern, sizeof(pattern), "%s/*.py", dir);
+    handle = _findfirst(pattern, &fd);
+    if (handle != -1L) {
+        _findclose(handle);
+        return 1;
+    }
+    return 0;
+}
+
+static int has_py_source_recursive(const char *dir)
+{
+    char pattern[1024];
+    struct _finddata_t fd;
+    long handle;
+    int found = 0;
+
+    if (has_py_source_in_dir(dir))
+        return 1;
+
+    snprintf(pattern, sizeof(pattern), "%s/*", dir);
+    handle = _findfirst(pattern, &fd);
+    if (handle == -1L)
+        return 0;
+
+    do {
+        if (fd.attrib & _A_SUBDIR) {
+            if (strcmp(fd.name, ".") != 0 && strcmp(fd.name, "..") != 0) {
+                char subdir[1024];
+                snprintf(subdir, sizeof(subdir), "%s/%s", dir, fd.name);
+                if (has_py_source_recursive(subdir)) {
+                    found = 1;
+                    break;
+                }
+            }
+        }
+    } while (_findnext(handle, &fd) == 0);
+
+    _findclose(handle);
+    return found;
+}
+
+static int has_py_source(void)
+{
+    return has_py_source_recursive(".");
+}
+
+// =============================================================================
 // Project detection
 // =============================================================================
 
 typedef enum {
     PROJECT_NONE,
-    PROJECT_C
+    PROJECT_C,
+    PROJECT_PYTHON
 } ProjectType;
 
 static ProjectType detect_project(void)
 {
-    if (has_cmake_lists())   return PROJECT_C;
-    if (has_makefile())      return PROJECT_C;
-    if (has_c_source())      return PROJECT_C;
+    if (has_cmake_lists())        return PROJECT_C;
+    if (has_makefile())           return PROJECT_C;
+    if (has_c_source())           return PROJECT_C;
+
+    if (has_pyproject_toml())     return PROJECT_PYTHON;
+    if (has_requirements_txt())   return PROJECT_PYTHON;
+    if (has_setup_py())           return PROJECT_PYTHON;
+    if (has_py_source())          return PROJECT_PYTHON;
+
     return PROJECT_NONE;
 }
 
 static const char *project_label(ProjectType t)
 {
     switch (t) {
-        case PROJECT_C:    return "C";
-        default:           return "Unknown";
+        case PROJECT_C:       return "C";
+        case PROJECT_PYTHON:  return "Python";
+        default:              return "Unknown";
     }
 }
 
 static void print_project_detection(ProjectType project)
 {
+    printf("----------------------------------------\n");
     printf("Project Detection\n");
-    printf("────────────────────────\n");
+    printf("----------------------------------------\n");
+    printf("\n");
     if (project != PROJECT_NONE)
-        printf("✓ Project detected: %s\n\n", project_label(project));
+        printf("[OK] Project detected: %s\n\n", project_label(project));
     else
-        printf("✗ No project detected\n\n");
+        printf("[X] No project detected\n\n");
 }
 
 // =============================================================================
@@ -156,13 +237,13 @@ static void print_tool(const char *name, int found, const char *ver, int optiona
 {
     if (found) {
         if (ver[0])
-            printf("  ✓ %-8s%s\n", name, ver);
+            printf("[OK] %-8s%s\n", name, ver);
         else
-            printf("  ✓ %s\n", name);
+            printf("[OK] %s\n", name);
     } else if (optional) {
-        printf("  ⚠ %-8sNot Found (Optional)\n", name);
+        printf("[!]  %-8sNot Found (Optional)\n", name);
     } else {
-        printf("  ⚠ %-8sNot Found\n", name);
+        printf("[X]  %-8sNot Found\n", name);
     }
 }
 
@@ -170,8 +251,10 @@ static void run_c_environment_checks(void)
 {
     char ver[64];
 
+    printf("----------------------------------------\n");
     printf("Environment\n");
-    printf("────────────────────────\n");
+    printf("----------------------------------------\n");
+    printf("\n");
 
     int gcc_found = get_tool_ver("gcc --version 2>NUL", ver, sizeof(ver));
     print_tool("GCC", gcc_found, ver, 0);
@@ -188,23 +271,50 @@ static void run_c_environment_checks(void)
     printf("\n");
 }
 
+static void run_python_environment_checks(void)
+{
+    char ver[64];
+
+    printf("----------------------------------------\n");
+    printf("Environment\n");
+    printf("----------------------------------------\n");
+    printf("\n");
+
+    int py_found = get_tool_ver("python --version 2>NUL", ver, sizeof(ver));
+    if (!py_found)
+        py_found = get_tool_ver("python3 --version 2>NUL", ver, sizeof(ver));
+    print_tool("Python", py_found, ver, 0);
+
+    int pip_found = get_tool_ver("pip --version 2>NUL", ver, sizeof(ver));
+    if (!pip_found)
+        pip_found = get_tool_ver("pip3 --version 2>NUL", ver, sizeof(ver));
+    print_tool("pip", pip_found, ver, 0);
+
+    int git_found = get_tool_ver("git --version 2>NUL", ver, sizeof(ver));
+    print_tool("Git", git_found, ver, 0);
+
+    printf("\n");
+}
+
 static void run_generic_environment_checks(void)
 {
     char ver[64];
 
+    printf("----------------------------------------\n");
     printf("Environment\n");
-    printf("────────────────────────\n");
+    printf("----------------------------------------\n");
+    printf("\n");
 
     if (get_tool_ver("git --version 2>NUL", ver, sizeof(ver)))
-        printf("  ✓ Git\n");
+        printf("[OK] Git\n");
     if (get_tool_ver("gcc --version 2>NUL", ver, sizeof(ver)))
-        printf("  ✓ GCC\n");
+        printf("[OK] GCC\n");
     if (get_tool_ver("node --version 2>NUL", ver, sizeof(ver)))
-        printf("  ✓ Node.js\n");
+        printf("[OK] Node.js\n");
     if (get_tool_ver("npm --version 2>NUL", ver, sizeof(ver)))
-        printf("  ✓ npm\n");
+        printf("[OK] npm\n");
     if (get_tool_ver("python --version 2>NUL", ver, sizeof(ver)))
-        printf("  ✓ Python\n");
+        printf("[OK] Python\n");
 
     printf("\n");
 }
@@ -215,16 +325,30 @@ static void run_generic_environment_checks(void)
 
 static void print_summary_c(void)
 {
+    printf("----------------------------------------\n");
     printf("Summary\n");
-    printf("────────────────────────\n");
+    printf("----------------------------------------\n");
+    printf("\n");
     printf("Project: C\n");
+    printf("Environment: Ready\n");
+}
+
+static void print_summary_python(void)
+{
+    printf("----------------------------------------\n");
+    printf("Summary\n");
+    printf("----------------------------------------\n");
+    printf("\n");
+    printf("Project: Python\n");
     printf("Environment: Ready\n");
 }
 
 static void print_summary_none(void)
 {
+    printf("----------------------------------------\n");
     printf("Summary\n");
-    printf("────────────────────────\n");
+    printf("----------------------------------------\n");
+    printf("\n");
     printf("No project detected.\n");
     printf("Generic environment check completed.\n");
 }
@@ -242,6 +366,9 @@ void doctor_show(void)
     if (project == PROJECT_C) {
         run_c_environment_checks();
         print_summary_c();
+    } else if (project == PROJECT_PYTHON) {
+        run_python_environment_checks();
+        print_summary_python();
     } else {
         run_generic_environment_checks();
         print_summary_none();
