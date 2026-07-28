@@ -1,0 +1,10 @@
+.git/
+.gitignore
+.gitattributes
+src/
+include/
+main.c
+main.exe
+Makefile
+*.md
+!README.md

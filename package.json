@@ -1,0 +1,42 @@
+{
+  "name": "hoolius",
+  "version": "0.1.0",
+  "description": "A CLI tool for initializing and diagnosing development environments",
+  "keywords": [
+    "cli",
+    "scaffolding",
+    "doctor",
+    "environment",
+    "c",
+    "python",
+    "hoolius"
+  ],
+  "author": "Hoolius Studio",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  },
+  "homepage": "",
+  "bugs": "",
+  "bin": {
+    "hoolius": "bin/hoolius.js"
+  },
+  "files": [
+    "bin/",
+    "binaries/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "postinstall": "node bin/hoolius.js --install-check"
+  },
+  "os": [
+    "win32",
+    "linux",
+    "darwin"
+  ],
+  "cpu": [
+    "x64"
+  ]
+}
