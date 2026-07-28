@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include "include/version.h"
+#include "functions.h"
 
 void show_version(void)
 {

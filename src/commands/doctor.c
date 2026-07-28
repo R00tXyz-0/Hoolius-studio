@@ -2,6 +2,7 @@
 #include <string.h>
 #include <io.h>
 #include <stdlib.h>
+#include "functions.h"
 
 // popen/pclose are POSIX, not C99; explicitly declare for strict ANSI mode
 FILE *popen(const char *, const char *);

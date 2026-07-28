@@ -3,7 +3,7 @@
 #include <string.h>
 #include <io.h>
 #include <direct.h>
-#include "version.h"
+#include "functions.h"
 
 #define HOOLIUS_DIR ".hoolius"
 #define CONFIG_PATH ".hoolius/config.json"

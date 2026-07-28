@@ -1,13 +1,18 @@
 #include <stdio.h>
+#include "functions.h"
 
 void help_show(){
 
-    printf("──────────────────────────────────");
-    printf("     Hoolius Studio v0.1.0");
-    printf("──────────────────────────────────");
+    printf("\n--------------------------------");
+    printf("\n    Hoolius Studio v0.1.0");
+    printf("\n--------------------------------");
 
+    printf("\n");
     
     printf("\n<Usage>\n hoolius command --option");
+
+    printf("\n");
+
 
     printf("\nAvailable Command : ");
     printf("\nhelp............Show available commands");
@@ -15,7 +20,9 @@ void help_show(){
     printf("\ndoctor.............Check development environment");
     printf("\ninit..........Initialize a Hoolius project");
 
+    printf("\n");
+
     printf("\nExamples: ");
-    printf("\nhoolius version: ");
-    printf("\nhoolius help: ");
+    printf("\nhoolius version");
+    printf("\nhoolius help");
 }
