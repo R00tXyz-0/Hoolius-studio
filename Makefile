@@ -1,7 +1,7 @@
 CC      = gcc
-CFLAGS  = -Wall -Wextra -std=c99 -Iinclude
+CFLAGS  = -Wall -Wextra -std=c11 -Iinclude
 LDFLAGS =
-OBJS    = main.o src/commands/version.o src/commands/init.o src/commands/doctor.o
+OBJS    = main.o src/commands/version.o src/commands/init.o src/commands/doctor/doctor.o src/commands/doctor/detector.o
 TARGET  = hoolius
 
 .PHONY: all clean
@@ -20,11 +20,14 @@ src/commands/version.o: src/commands/version.c
 src/commands/init.o: src/commands/init.c
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-src/commands/doctor.o: src/commands/doctor.c
+src/commands/doctor/doctor.o: src/commands/doctor/doctor.c src/commands/doctor/detector.h src/commands/doctor/doctor.h
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+src/commands/doctor/detector.o: src/commands/doctor/detector.c src/commands/doctor/detector.h
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
-	rm -f *.o src/commands/*.o $(TARGET)
+	rm -f *.o src/commands/*.o src/commands/doctor/*.o $(TARGET)
 
 hoolius:
 	.\main

@@ -25,4 +25,5 @@ void help_show(){
     printf("\nExamples: ");
     printf("\nhoolius version");
     printf("\nhoolius help");
+    printf("\n\n");
 }

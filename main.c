@@ -2,8 +2,6 @@
 #include <string.h>
 #include "src/commands/functions.h"
 
-void init_project(void);
-void doctor_show(void);
 
 int main(int argc, char *argv[])
 {
@@ -28,6 +26,13 @@ int main(int argc, char *argv[])
         return 0;
     }
 
+    // Hoolius doctor :
+    if (strcmp(argv[1], "doctor") == 0)
+    {
+        doctor_show();
+        return 0;
+    }
+
     // Hoolius help :
     if (strcmp(argv[1], "help") == 0)
     {
@@ -35,12 +40,6 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    // Hoolius doctor :
-    if (strcmp(argv[1], "doctor") == 0)
-    {
-         doctor_show();
-         return 0;
-    }
 
     fprintf(stderr, "Error: unknown command '%s'\n", argv[1]);
     return 1;

@@ -2,7 +2,7 @@
 #define HOOLIUS_FUNCTIONS_H
 
 
-#define HOOLIUS_VERSION "0.1.0"
+#define HOOLIUS_VERSION "0.1.1"
 
 // HOOLIUS INIT
 
@@ -19,5 +19,6 @@ void help_show();
 // HOOLIUS DOCTOR
 
 void doctor_show(void);
+
 
 #endif
