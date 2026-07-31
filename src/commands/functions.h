@@ -2,7 +2,7 @@
 #define HOOLIUS_FUNCTIONS_H
 
 
-#define HOOLIUS_VERSION "0.1.1"
+#define HOOLIUS_VERSION "0.1.2"
 
 // HOOLIUS INIT
 

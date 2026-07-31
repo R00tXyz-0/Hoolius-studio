@@ -15,16 +15,18 @@ hoolius help
 hoolius version
 hoolius doctor
 hoolius init
+hoolius support
 ```
 
 ## Commands
 
-| Command   | Description                              |
-|-----------|------------------------------------------|
-| `help`    | Show available commands                  |
-| `version` | Show Hoolius version                     |
-| `doctor`  | Detect project technologies & validate environment |
-| `init`    | Initialize a Hoolius project             |
+| Command    | Description                              |
+|------------|------------------------------------------|
+| `help`     | Show available commands                  |
+| `version`  | Show Hoolius version                     |
+| `doctor`   | Detect project technologies & validate environment |
+| `init`     | Initialize a Hoolius project             |
+| `support`  | Show contact & documentation links       |
 
 ## Doctor
 
