@@ -20,5 +20,9 @@ void help_show();
 
 void doctor_show(void);
 
+// HOLIUS SUPPORT
+
+void get_spport(void);
+
 
 #endif

@@ -41,6 +41,14 @@ int main(int argc, char *argv[])
     }
 
 
+    // Hoolisu support :
+    if (strcmp(argv[1], "support") == 0)
+    {
+        get_spport();
+        return 0;
+    }
+
+
     fprintf(stderr, "Error: unknown command '%s'\n", argv[1]);
     return 1;
 }

@@ -1,243 +1,130 @@
-#include <stdio.h>
-#include <io.h>
 #include "detector.h"
+#include "helpers.h"
 
-static int file_exists(const char *filename){
-    return _access(filename, 0) == 0;
-}
+#define MAX_DETECTORS 64
 
-// C Langauge
-static int has_c_files(void){
-    struct _finddata_t c_file;
-    intptr_t handle = _findfirst("*.c", &c_file);
+static DetectorEntry detectors[MAX_DETECTORS];
+static int detector_count = 0;
 
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
-}
-
-// PYTHON (ait daoud oustoura)
-static int has_py_files(void){
-    struct _finddata_t py_file;
-    intptr_t handle = _findfirst("*.py", &py_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
-}
-
-// C plus plus (layn3eltbnmk a regragui)
-static int has_cpp_files(void){
-    struct _finddata_t cpp_file;
-    intptr_t handle = _findfirst("*.cpp", &cpp_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
-}
-
-// JAVA 
-static int has_java_files(void){
-    struct _finddata_t java_file;
-    intptr_t handle = _findfirst("*.java", &java_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
-}
-
-// GO
-static int has_go_files(void){
-    struct _finddata_t go_file;
-    intptr_t handle = _findfirst("*.go", &go_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
-}
-
-// RUST 
-static int has_rs_files(void){
-    struct _finddata_t rs_file;
-    intptr_t handle = _findfirst("*.rs", &rs_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
-}
-
-// C SHARP
-static int has_cs_files(void)
+void register_detector(const DetectorEntry *entry)
 {
-    struct _finddata_t cs_file;
-    intptr_t handle = _findfirst("*.cs", &cs_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
+    if (detector_count >= MAX_DETECTORS) return;
+    detectors[detector_count++] = *entry;
 }
 
-static int has_csproj_files(void)
+TechStack detect_all(void)
 {
-    struct _finddata_t file;
-    intptr_t handle = _findfirst("*.csproj", &file);
+    TechStack stack;
+    memset(&stack, 0, sizeof(stack));
 
-    if (handle == -1L)
-        return 0;
+    for (int i = 0; i < detector_count; i++)
+        detectors[i].detect(&stack);
 
-    _findclose(handle);
-    return 1;
+    return stack;
 }
-static int has_sln_files(void)
+
+void add_tech(TechStack *stack, const char *name)
 {
-    struct _finddata_t sln_file;
-    intptr_t handle = _findfirst("*.sln", &sln_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
+    if (stack->count >= MAX_TECHS) return;
+    strncpy(stack->items[stack->count].name, name, sizeof(stack->items[0].name) - 1);
+    stack->items[stack->count].detected = 1;
+    stack->count++;
 }
 
-// DART
-static int has_dart_files(void){
-    struct _finddata_t dart_file;
-    intptr_t handle = _findfirst("*.dart", &dart_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
-}
-
-// SWIFT 
-static int has_swift_files(void)
+static int detect_c(TechStack *stack)
 {
-    struct _finddata_t swift_file;
-    intptr_t handle = _findfirst("*.swift", &swift_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
+    if (file_exists("CMakeLists.txt") || file_exists("Makefile") || has_extension("*.c"))
+    { add_tech(stack, "C"); return 1; }
+    return 0;
 }
 
-// PHP
-static int has_php_files(void)
+static int detect_cpp(TechStack *stack)
 {
-    struct _finddata_t php_file;
-    intptr_t handle = _findfirst("*.php", &php_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
+    if (has_extension("*.cpp") || has_extension("*.cc") || has_extension("*.cxx"))
+    { add_tech(stack, "C++"); return 1; }
+    return 0;
 }
 
-// RUBY 
-static int has_ruby_files(void)
+static int detect_python(TechStack *stack)
 {
-    struct _finddata_t ruby_file;
-    intptr_t handle = _findfirst("*.rb", &ruby_file);
-
-    if (handle == -1L)
-        return 0;
-
-    _findclose(handle);
-    return 1;
+    if (file_exists("pyproject.toml") || file_exists("requirements.txt") ||
+        file_exists("setup.py") || has_extension("*.py"))
+    { add_tech(stack, "Python"); return 1; }
+    return 0;
 }
 
-ProjectLanguages detect_project(void){
-    ProjectLanguages langs = {0};
+static int detect_java(TechStack *stack)
+{
+    if (file_exists("pom.xml") || file_exists("build.gradle") ||
+        file_exists("build.gradle.kts") || has_extension("*.java"))
+    { add_tech(stack, "Java"); return 1; }
+    return 0;
+}
 
-    if (file_exists("CMakeLists.txt"))
-        langs.c = 1;
-    if (file_exists("Makefile"))
-        langs.c = 1;
-    if (has_c_files())
-        langs.c = 1;
+static int detect_go(TechStack *stack)
+{
+    if (file_exists("go.mod") || has_extension("*.go"))
+    { add_tech(stack, "Go"); return 1; }
+    return 0;
+}
 
-    if (file_exists("pyproject.toml"))
-        langs.python = 1;
-    if (file_exists("requirements.txt"))
-        langs.python = 1;
-    if (file_exists("setup.py"))
-        langs.python = 1;
-    if (has_py_files())
-        langs.python = 1;
+static int detect_rust(TechStack *stack)
+{
+    if (file_exists("Cargo.toml") || has_extension("*.rs"))
+    { add_tech(stack, "Rust"); return 1; }
+    return 0;
+}
 
-    if (file_exists("CMakeLists.txt"))
-        langs.c = 1;
-    if (file_exists("Makefile"))
-        langs.c = 1;
-    if (has_cpp_files())
-        langs.cpp = 1;
+static int detect_csharp(TechStack *stack)
+{
+    if (has_extension("*.csproj") || has_extension("*.sln") || has_extension("*.cs"))
+    { add_tech(stack, "C#"); return 1; }
+    return 0;
+}
 
-    if (file_exists("pom.xml"))
-        langs.java = 1;
-    if (file_exists("build.gradle"))
-        langs.java = 1;
-    if (file_exists("build.gradle.kts"))
-        langs.java = 1;
-    if (has_java_files())
-        langs.java = 1;
+static int detect_dart(TechStack *stack)
+{
+    if (file_exists("pubspec.yaml") || has_extension("*.dart"))
+    { add_tech(stack, "Dart"); return 1; }
+    return 0;
+}
 
-    if (file_exists("go.mod"))
-        langs.go = 1;
-    if (has_go_files())
-        langs.go = 1;
+static int detect_swift(TechStack *stack)
+{
+    if (file_exists("Package.swift") || has_extension("*.swift"))
+    { add_tech(stack, "Swift"); return 1; }
+    return 0;
+}
 
-    if (file_exists("Cargo.toml"))
-        langs.rust = 1;
-    if (has_rs_files())
-        langs.rust = 1;
+static int detect_ruby(TechStack *stack)
+{
+    if (file_exists("Gemfile") || file_exists("Rakefile") || has_extension("*.rb"))
+    { add_tech(stack, "Ruby"); return 1; }
+    return 0;
+}
 
-    if (has_csproj_files())
-        langs.csharp = 1;
-    if (has_sln_files())
-        langs.csharp = 1;
-    if (has_cs_files())
-        langs.csharp = 1;
+static int detect_php(TechStack *stack)
+{
+    if (file_exists("composer.json") || has_extension("*.php"))
+    { add_tech(stack, "PHP"); return 1; }
+    return 0;
+}
 
-    if (file_exists("pubspec.yaml"))
-        langs.dart = 1;
-    if (has_dart_files())
-        langs.dart = 1;
-
-    if (file_exists("Package.swift"))
-        langs.swift = 1;
-    if (has_swift_files())
-        langs.swift = 1;
-
-    if (file_exists("composer.json"))
-        langs.php = 1;
-    if (has_php_files())
-        langs.php = 1;
-
-    if (file_exists("Gemfile"))
-        langs.ruby = 1;
-    if (file_exists("Rakefile"))
-        langs.ruby = 1;
-    if (has_ruby_files())
-        langs.ruby = 1;
-
-    return langs;
+void register_lang_detectors(void)
+{
+    static DetectorEntry entries[] = {
+        {"C",      detect_c},
+        {"C++",    detect_cpp},
+        {"Python", detect_python},
+        {"Java",   detect_java},
+        {"Go",     detect_go},
+        {"Rust",   detect_rust},
+        {"C#",     detect_csharp},
+        {"Dart",   detect_dart},
+        {"Swift",  detect_swift},
+        {"Ruby",   detect_ruby},
+        {"PHP",    detect_php},
+    };
+    for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); i++)
+        register_detector(&entries[i]);
 }

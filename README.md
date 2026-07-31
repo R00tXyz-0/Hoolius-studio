@@ -23,46 +23,86 @@ hoolius init
 |-----------|------------------------------------------|
 | `help`    | Show available commands                  |
 | `version` | Show Hoolius version                     |
-| `doctor`  | Detect project languages & check environment |
+| `doctor`  | Detect project technologies & validate environment |
 | `init`    | Initialize a Hoolius project             |
 
 ## Doctor
 
-The `doctor` command detects all languages present in the current project and validates the development environment for each one.
+The `doctor` command works in two independent phases:
 
-### Language Detection
+1. **Project Detection** — identifies what technologies the project uses
+2. **Environment Validation** — checks that required development tools are installed
 
-Supported languages:
+### Phase 1 — Project Detection
 
-C, C++, Python, Java, Go, Rust, C#, Dart, Swift, Ruby, PHP
+Detection relies only on project files such as `package.json`, `tsconfig.json`, configuration files, dependencies, and source file extensions.
 
-### Environment Checks
+#### Supported Languages
 
-For each detected language, Hoolius checks the required toolchain and project files:
+| Language   | Detection Signals |
+|------------|-------------------|
+| C          | `Makefile`, `CMakeLists.txt`, `*.c` files |
+| C++        | `*.cpp`, `*.cc`, `*.cxx` files |
+| Python     | `pyproject.toml`, `requirements.txt`, `setup.py`, `*.py` files |
+| Java       | `pom.xml`, `build.gradle`, `build.gradle.kts`, `*.java` files |
+| Go         | `go.mod`, `*.go` files |
+| Rust       | `Cargo.toml`, `*.rs` files |
+| C#         | `*.csproj`, `*.sln`, `*.cs` files |
+| Dart       | `pubspec.yaml`, `*.dart` files |
+| Swift      | `Package.swift`, `*.swift` files |
+| Ruby       | `Gemfile`, `Rakefile`, `*.rb` files |
+| PHP        | `composer.json`, `*.php` files |
 
-| Language   | Tools Checked                                                   |
-|------------|-----------------------------------------------------------------|
-| C          | gcc/clang, make, cmake, pkg-config, Makefile/CMakeLists.txt     |
-| C++        | g++/clang++, make, cmake, pkg-config, Makefile/CMakeLists.txt   |
-| Python     | python3, pip, requirements.txt/pyproject.toml/setup.py          |
-| Java       | java, javac, maven/gradle, pom.xml/build.gradle                 |
-| Go         | go, go.mod                                                      |
-| Rust       | rustc, cargo, Cargo.toml                                        |
-| C#         | dotnet, .csproj, .sln                                           |
-| Dart       | dart, pubspec.yaml                                              |
-| Swift      | swift, Package.swift                                            |
-| Ruby       | ruby, gem, bundler, Gemfile                                     |
-| PHP        | php, composer, composer.json                                    |
+#### Supported Web Technologies
+
+| Technology | Detection Signals |
+|------------|-------------------|
+| JavaScript | `package.json` exists AND no other JS framework detected |
+| TypeScript | `tsconfig.json` or `"typescript"` in dependencies/devDependencies |
+| React      | `"react"` in `package.json` dependencies |
+| Vite       | `vite.config.*` or `"vite"` in devDependencies |
+| Next.js    | `next.config.*` or `"next"` in dependencies |
+| Express    | `"express"` in `package.json` dependencies |
+| NestJS     | `"@nestjs/core"` in dependencies |
+
+> **Note:** Node.js is NOT a detected technology. It is a runtime environment validated during Phase 2.
+
+### Phase 2 — Environment Validation
+
+For each detected technology, Hoolius validates the required development tools on the current machine.
+
+| Technology   | Tools Checked |
+|--------------|---------------|
+| C            | gcc/clang, make, cmake, pkg-config, Makefile/CMakeLists.txt |
+| C++          | g++/clang++, make, cmake, pkg-config, Makefile/CMakeLists.txt |
+| Python       | python3, pip, requirements.txt/pyproject.toml/setup.py |
+| Java         | java, javac, maven/gradle, pom.xml/build.gradle |
+| Go           | go, go.mod |
+| Rust         | rustc, cargo, Cargo.toml |
+| C#           | dotnet, .csproj, .sln |
+| Dart         | dart, pubspec.yaml |
+| Swift        | swift, Package.swift |
+| Ruby         | ruby, gem, bundler, Gemfile |
+| PHP          | php, composer, composer.json |
+| JavaScript   | node, npm/pnpm/yarn/bun, package.json |
+| TypeScript   | tsc, tsconfig.json |
+| React        | jsconfig.json |
+| Vite         | vite CLI, vite.config.* |
+| Next.js      | next CLI, next.config.* |
+| Express      | app.js/server.js entry point |
+| NestJS       | nest CLI, nest-cli.json, src/ directory |
 
 ### Example Output
 
+#### C + JavaScript project
+
 ```
 ----------------------------------------
-Detected Languages
+Detected Technologies
 ----------------------------------------
 
 [OK] C
-[OK] Python
+[OK] JavaScript
 
 ----------------------------------------
 C Environment
@@ -73,30 +113,68 @@ C Environment
 [OK]  Makefile
 
 ----------------------------------------
-Python Environment
+Node.js Environment
 ----------------------------------------
-[OK]  python3       3.12.4
-[OK]  pip           24.0
-[!]   Project config (Optional)
+[OK]  node         20.11.0
+[OK]  npm          10.2.0
+[OK]  package.json
 
 ----------------------------------------
 Summary
 ----------------------------------------
 
-Languages : 2
-Status    : Not Ready
+Technologies : 2
+Status       : Ready
+```
 
-Missing:
+#### React + TypeScript project
 
- - cmake
- - Project config
+```
+----------------------------------------
+Detected Technologies
+----------------------------------------
+
+[OK] TypeScript
+[OK] React
+
+----------------------------------------
+Node.js Environment
+----------------------------------------
+[OK]  node         20.11.0
+[OK]  npm          10.2.0
+[OK]  package.json
+
+----------------------------------------
+TypeScript Environment
+----------------------------------------
+[!]   TypeScript compiler (Optional)
+[!]   tsconfig.json (Optional)
+
+----------------------------------------
+React Environment
+----------------------------------------
+[OK]  React project detected
+[!]   jsconfig.json (Optional)
+
+----------------------------------------
+Summary
+----------------------------------------
+
+Technologies : 2
+Status       : Ready
 ```
 
 ## Build from Source
 
 ```bash
 make
+make run        # build + run doctor
+make clean      # remove build artifacts
 ```
+
+## Architecture
+
+See `DOCTOR_ARCHITECTURE.md` for a detailed explanation of the doctor command architecture, execution flow, and registration system.
 
 ## License
 
