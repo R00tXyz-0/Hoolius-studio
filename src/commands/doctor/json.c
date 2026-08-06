@@ -12,6 +12,17 @@ static const char *skip_ws(const char *p)
 
 static JsonValue *parse_value(const char **pp);
 
+static void grow(char **buf, size_t *cap, size_t need)
+{
+    if (need >= *cap)
+    {
+        size_t ncap = *cap;
+        while (ncap <= need) ncap *= 2;
+        *buf = (char *)realloc(*buf, ncap);
+        *cap = ncap;
+    }
+}
+
 static char *parse_string(const char **pp)
 {
     const char *p = *pp;
@@ -24,8 +35,69 @@ static char *parse_string(const char **pp)
 
     while (*p && *p != '"')
     {
-        if (*p == '\\') { p++; if (!*p) break; }
-        if (len + 1 >= cap) { cap *= 2; s = (char *)realloc(s, cap); }
+        if (*p == '\\')
+        {
+            p++;
+            if (!*p) break;
+            switch (*p)
+            {
+                case 'n':  grow(&s, &cap, len + 1); s[len++] = '\n'; p++; break;
+                case 'r':  grow(&s, &cap, len + 1); s[len++] = '\r'; p++; break;
+                case 't':  grow(&s, &cap, len + 1); s[len++] = '\t'; p++; break;
+                case 'b':  grow(&s, &cap, len + 1); s[len++] = '\b'; p++; break;
+                case 'f':  grow(&s, &cap, len + 1); s[len++] = '\f'; p++; break;
+                case '"':  grow(&s, &cap, len + 1); s[len++] = '"';  p++; break;
+                case '\\': grow(&s, &cap, len + 1); s[len++] = '\\'; p++; break;
+                case '/':  grow(&s, &cap, len + 1); s[len++] = '/';  p++; break;
+                case 'u':
+                {
+                    unsigned int code = 0;
+                    if (isxdigit((unsigned char)p[1]) && isxdigit((unsigned char)p[2]) &&
+                        isxdigit((unsigned char)p[3]) && isxdigit((unsigned char)p[4]))
+                    {
+                        char hex[5];
+                        memcpy(hex, p + 1, 4);
+                        hex[4] = '\0';
+                        code = (unsigned int)strtoul(hex, NULL, 16);
+                        p += 5;
+
+                        if (code < 0x80)
+                        {
+                            grow(&s, &cap, len + 1);
+                            s[len++] = (char)code;
+                        }
+                        else if (code < 0x800)
+                        {
+                            grow(&s, &cap, len + 2);
+                            s[len++] = (char)(0xC0 | (code >> 6));
+                            s[len++] = (char)(0x80 | (code & 0x3F));
+                        }
+                        else
+                        {
+                            grow(&s, &cap, len + 3);
+                            s[len++] = (char)(0xE0 | (code >> 12));
+                            s[len++] = (char)(0x80 | ((code >> 6) & 0x3F));
+                            s[len++] = (char)(0x80 | (code & 0x3F));
+                        }
+                        break;
+                    }
+                    grow(&s, &cap, len + 1);
+                    s[len++] = 'u';
+                    p++;
+                    break;
+                }
+                default:
+                    grow(&s, &cap, len + 1);
+                    s[len++] = *p++;
+            }
+            continue;
+        }
+
+        if (len + 1 >= cap)
+        {
+            cap *= 2;
+            s = (char *)realloc(s, cap);
+        }
         s[len++] = *p++;
     }
     if (*p == '"') p++;

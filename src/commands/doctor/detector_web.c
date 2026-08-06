@@ -168,8 +168,10 @@ void register_web_detectors(void)
         {"Next.js",     detect_nextjs},
         {"Express",     detect_express},
         {"NestJS",      detect_nestjs},
-        {"JavaScript",  detect_javascript},
     };
     for (size_t i = 0; i < sizeof(entries) / sizeof(entries[0]); i++)
         register_detector(&entries[i]);
+
+    static DetectorEntry js_fallback = {"JavaScript", detect_javascript};
+    register_fallback_detector(&js_fallback);
 }

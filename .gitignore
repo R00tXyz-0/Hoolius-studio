@@ -1,0 +1,21 @@
+# Object and dependency files produced by make
+*.o
+*.d
+
+# Compiled binaries
+hoolius
+hoolius.exe
+test
+test.exe
+binaries/
+
+# Dependencies
+node_modules/
+
+# Environment / secrets (never commit API keys)
+.env
+*.local
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db

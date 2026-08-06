@@ -16,7 +16,22 @@ hoolius version
 hoolius doctor
 hoolius init
 hoolius support
+hoolius ask "your question"
 ```
+
+## AI Commands
+
+The `ask` command sends your question to the Gemini API and prints a clean,
+Markdown-free answer.
+
+```bash
+export GEMINI_API_KEY=your-key   # Linux/macOS
+$env:GEMINI_API_KEY = "your-key" # PowerShell
+hoolius ask "What is Docker?"
+```
+
+The API key must be supplied at runtime via the `GEMINI_API_KEY` environment
+variable. It is never stored in the repository.
 
 ## Commands
 
@@ -27,6 +42,7 @@ hoolius support
 | `doctor`   | Detect project technologies & validate environment |
 | `init`     | Initialize a Hoolius project             |
 | `support`  | Show contact & documentation links       |
+| `ask`      | Ask a question to the AI assistant       |
 
 ## Doctor
 
@@ -170,8 +186,9 @@ Status       : Ready
 
 ```bash
 make
-make run        # build + run doctor
-make clean      # remove build artifacts
+make doctor        # build + run ./hoolius doctor
+make ask          # build + run ./hoolius ask
+make clean        # remove build artifacts
 ```
 
 ## Architecture

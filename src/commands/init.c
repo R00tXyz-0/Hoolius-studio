@@ -1,8 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <io.h>
-#include <direct.h>
+#include "../platform/platform.h"
 #include "functions.h"
 
 #define HOOLIUS_DIR ".hoolius"
@@ -10,12 +9,12 @@
 
 static int dir_exists(const char *path)
 {
-    return _access(path, 0) == 0;
+    return platform_is_dir(path);
 }
 
 static int create_dir(const char *path)
 {
-    return _mkdir(path);
+    return platform_create_dir(path);
 }
 
 static int create_config(void)

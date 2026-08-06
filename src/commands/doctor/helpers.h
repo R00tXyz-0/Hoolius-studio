@@ -5,18 +5,15 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "../../platform/platform.h"
+
 #ifdef _WIN32
-#include <io.h>
-#include <direct.h>
-#define PATH_SEP '\\'
-#define access _access
-#define popen _popen
-#define pclose _pclose
+#define POPEN  _popen
+#define PCLOSE _pclose
 #define snprintf _snprintf
 #else
-#include <unistd.h>
-#include <dirent.h>
-#define PATH_SEP '/'
+#define POPEN  popen
+#define PCLOSE pclose
 #endif
 
 int  file_exists(const char *path);

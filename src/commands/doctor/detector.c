@@ -4,12 +4,20 @@
 #define MAX_DETECTORS 64
 
 static DetectorEntry detectors[MAX_DETECTORS];
+static DetectorEntry fallback_detectors[MAX_DETECTORS];
 static int detector_count = 0;
+static int fallback_count = 0;
 
 void register_detector(const DetectorEntry *entry)
 {
     if (detector_count >= MAX_DETECTORS) return;
     detectors[detector_count++] = *entry;
+}
+
+void register_fallback_detector(const DetectorEntry *entry)
+{
+    if (fallback_count >= MAX_DETECTORS) return;
+    fallback_detectors[fallback_count++] = *entry;
 }
 
 TechStack detect_all(void)
@@ -20,12 +28,18 @@ TechStack detect_all(void)
     for (int i = 0; i < detector_count; i++)
         detectors[i].detect(&stack);
 
+    for (int i = 0; i < fallback_count; i++)
+        fallback_detectors[i].detect(&stack);
+
     return stack;
 }
 
 void add_tech(TechStack *stack, const char *name)
 {
     if (stack->count >= MAX_TECHS) return;
+    for (int i = 0; i < stack->count; i++)
+        if (strcmp(stack->items[i].name, name) == 0)
+            return;
     strncpy(stack->items[stack->count].name, name, sizeof(stack->items[0].name) - 1);
     stack->items[stack->count].detected = 1;
     stack->count++;

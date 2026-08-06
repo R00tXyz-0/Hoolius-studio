@@ -3,5 +3,5 @@
 
 void show_version(void)
 {
-    printf("Hoolius Studio v%s\n", HOOLIUS_VERSION);
+    printf("Hoolius Studio v0.1.4\n");
 }

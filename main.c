@@ -49,6 +49,12 @@ int main(int argc, char *argv[])
     }
 
 
+    // Hoolius ask :
+    if (strcmp(argv[1], "ask") == 0)
+    {
+        return ask_command(argc, argv);
+    }
+
     fprintf(stderr, "Error: unknown command '%s'\n", argv[1]);
     return 1;
 }

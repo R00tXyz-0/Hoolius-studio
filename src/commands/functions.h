@@ -24,5 +24,10 @@ void doctor_show(void);
 
 void get_spport(void);
 
+// HOOLIUS ASK
+
+int ask_command(int argc, char *argv[]);
+
+
 
 #endif

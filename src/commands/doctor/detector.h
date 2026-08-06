@@ -21,6 +21,7 @@ typedef struct {
 } DetectorEntry;
 
 void      register_detector(const DetectorEntry *entry);
+void      register_fallback_detector(const DetectorEntry *entry);
 TechStack detect_all(void);
 
 void register_lang_detectors(void);

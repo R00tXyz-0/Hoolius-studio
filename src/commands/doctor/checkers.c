@@ -54,8 +54,19 @@ static int tech_detected(const TechStack *stack, const char *name)
 void run_checkers(const TechStack *stack)
 {
     for (int i = 0; i < checker_count; i++)
-        if (tech_detected(stack, checkers[i].tech_name))
-            checkers[i].check();
+    {
+        if (!tech_detected(stack, checkers[i].tech_name))
+            continue;
+
+        int already_run = 0;
+        for (int j = 0; j < i; j++)
+            if (checkers[j].check == checkers[i].check)
+                already_run = 1;
+
+        if (already_run) continue;
+
+        checkers[i].check();
+    }
 }
 
 void check_c_env(void)
