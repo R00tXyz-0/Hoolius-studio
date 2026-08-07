@@ -4,6 +4,15 @@ LDFLAGS  =
 LDLIBS   =
 TARGET   = hoolius
 
+# Optional local secrets (.env is gitignored). GEMINI_API_KEY is exported to
+# the binary and also baked in as a compile-time default so the built binary
+# works even without a shell env var. Nothing is committed to the repo.
+-include .env
+ifdef GEMINI_API_KEY
+export GEMINI_API_KEY
+CFLAGS += -DHOOLIUS_GEMINI_API_KEY=\"$(GEMINI_API_KEY)\"
+endif
+
 # Derive every object file from its source file automatically so that new
 # files (e.g. src/commands/ai/format.c) are always compiled and linked.
 SRCS     = main.c \
@@ -15,6 +24,9 @@ OBJS     = $(SRCS:.c=.o)
 
 ifeq ($(OS),Windows_NT)
 LDLIBS += -lwininet
+RM = del /Q /S
+else
+RM = rm -f
 endif
 
 .PHONY: all clean doctor ask
@@ -36,10 +48,10 @@ $(TARGET): $(OBJS)
 -include $(OBJS:.o=.d)
 
 clean:
-	rm -f *.o *.d src/commands/*.o src/commands/*.d \
-          src/commands/ai/*.o src/commands/ai/*.d \
-          src/commands/doctor/*.o src/commands/doctor/*.d \
-          src/platform/*.o src/platform/*.d \
+	$(RM) *.o *.d src\commands\*.o src\commands\*.d \
+          src\commands\ai\*.o src\commands\ai\*.d \
+          src\commands\doctor\*.o src\commands\doctor\*.d \
+          src\platform\*.o src\platform\*.d \
           $(TARGET) $(TARGET).exe
 
 doctor: $(TARGET)
@@ -47,3 +59,6 @@ doctor: $(TARGET)
 
 ask: $(TARGET)
 	./$(TARGET) ask
+
+explain: $(TARGET)
+	./$(TARGET) explain

@@ -11,7 +11,14 @@
 const char *ai_resolve_key(void)
 {
     const char *env = getenv("GEMINI_API_KEY");
-    return (env && env[0]) ? env : NULL;
+    if (env && env[0])
+        return env;
+
+#ifdef HOOLIUS_GEMINI_API_KEY
+    return HOOLIUS_GEMINI_API_KEY;
+#else
+    return NULL;
+#endif
 }
 
 /* Escapes a string so it can be safely embedded in a JSON string literal.

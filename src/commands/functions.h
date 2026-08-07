@@ -28,6 +28,9 @@ void get_spport(void);
 
 int ask_command(int argc, char *argv[]);
 
+// HOOLIUS EXPLAIN
+
+int explain_command(int argc, char *argv[]);
 
 
 #endif
