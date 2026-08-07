@@ -4,7 +4,7 @@
 void help_show(){
 
     printf("\n--------------------------------");
-    printf("\n    Hoolius Studio v0.1.0");
+    printf("\n    Hoolius Studio v%s", HOOLIUS_VERSION);
     printf("\n--------------------------------");
 
     printf("\n");

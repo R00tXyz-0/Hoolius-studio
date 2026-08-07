@@ -1,6 +1,6 @@
 {
   "name": "hoolius",
-  "version": "0.1.4",
+  "version": "2.0.0",
   "description": "A cross-platform CLI for initializing, diagnosing, and managing development projects.",
   "keywords": [
     "cli",

@@ -24,14 +24,6 @@ hoolius ask "your question"
 The `ask` command sends your question to the Gemini API and prints a clean,
 Markdown-free answer.
 
-```bash
-export GEMINI_API_KEY=your-key   # Linux/macOS
-$env:GEMINI_API_KEY = "your-key" # PowerShell
-hoolius ask "What is Docker?"
-```
-
-The API key must be supplied at runtime via the `GEMINI_API_KEY` environment
-variable. It is never stored in the repository.
 
 ## Commands
 
